@@ -45,13 +45,18 @@ function alongPrinciples(){const m=mobile(),cut=m?bottomOf(pinP):0;let i=0,y=0,D
  for(let k=1;k<ps.length;k++){let d=vh*T.morph.desktop,s=vh*.66-topOf(ps[k]);if(m){const a=topOf(numbers[k-1])-cut,b=bottomOf(ends[k])-vh;d=Math.max(b-a,vh*T.morph.mobile);s=(d-a-b)/2}if(s>0){i=k;y=s;D=d}}
  const t=i?clamp(y/D):1,b=state(ps[i].dataset.step).cells;return t<1?{f:seg(t,.5,0),cells:mix(state(ps[i-1].dataset.step).cells,b,t)}:{f:i?seg(y,D,D+spread()):1,cells:b}}
 const shrink=(cells,s)=>cells.map(c=>({...c,x:.5+(c.x-.5)*s,y:.5+(c.y-.5)*s,u:c.u*s,h:(c.h??c.u)*s}));
-const holds=[];let heldAt='';
-function hold(i){const key=vw+'/'+Q;if(heldAt!==key){const W0=cv.width,H0=cv.height;heldAt=key;holds.length=0;wsx.forEach(e=>{const b=$('.fix',e);if(!b)return;holds.push(b);if(gl)still(b,state(e.dataset.step).cells,b.offsetWidth,Math.min(devicePixelRatio||1,T.maxDPR,Math.sqrt(T.budget.mobile/(vw*(cv.clientHeight||vh)))*Q),{g:.5,dark:!!e.closest('[data-panel=dark]')})});cv.width=W0;cv.height=H0}
- holds.forEach((b,j)=>b.classList.toggle('kept',j<i))}
-function alongWorks(){const m=mobile(),line=vh*(m?T.switchLine.mobile:T.switchLine.desktop),Y=wsx.map(e=>e.getBoundingClientRect().top),D=k=>Math.min(vh*.2,(Y[k]-Y[k-1])*.45);let i=0;for(let k=1;k<Y.length;k++)if(Y[k]<line+D(k)*.8)i=k;
- const B=wsx[i],d=i?D(i):vh*.2,y=line+d*.8-Y[i],t=i?clamp(y/d):1,r=rect(m?$('.fix,.hand__box',B):slots.works),b=state(B.dataset.step).cells;if(m)hold(i);
- if(t>=1)return{f:i?seg(y,d,d*(1+LIGHT.d*5*(m?T.mobileSpread:1))):1,cells:b,r};
- return m?{f:0,cells:shrink(b,ease(t)),r}:{f:seg(t,.5,0),cells:mix(state(wsx[i-1].dataset.step).cells,b,t),r}}
+const parts=[...wsx.map(e=>$('.fix',e)).filter(Boolean),...$$('.arch .fix')],sizes=[];let heldAt=0,drawn=0;
+const tall=()=>cv.clientHeight||vh;
+function hold(n){if(heldAt!==vw){heldAt=vw;drawn=0}if(!gl||drawn>=parts.length)return;const W0=cv.width,H0=cv.height,d=Math.min(devicePixelRatio||1,T.maxDPR,Math.sqrt(T.budget.mobile/(vw*tall())));
+ for(;n>0&&drawn<parts.length;n--){const k=Math.min(drawn,4),b=parts[drawn++];still(b,state(wsx[k].dataset.step).cells,b.offsetWidth,d,{g:.5,dark:!!b.closest('[data-panel=dark]')})}cv.width=W0;cv.height=H0}
+const size=(k,v)=>{v=+v.toFixed(4);if(sizes[k]===v)return;sizes[k]=v;(k<4?[parts[k]]:parts.slice(4)).forEach(b=>{b.classList.toggle('kept',v>0);b.style.transform=v<1?`scale(${v})`:''})};
+function growWorks(s=1){hold(9);const H=tall(),line=H*T.switchLine.mobile,Y=wsx.map(e=>e.getBoundingClientRect().top);let i=0;
+ Y.forEach((y,k)=>{if(!k)return size(0,Math.max(s,ease(seg(H*.6-y,0,H*.15))));const d=Math.min(H*.2,(y-Y[k-1])*.45),t=clamp((line+d*.8-y)/d);if(t>0)i=k;size(k,ease(t))});
+ return{f:1,cells:[],r:rect($('.fix,.hand__box',wsx[i]))}}
+function alongWorks(){const line=vh*T.switchLine.desktop,Y=wsx.map(e=>e.getBoundingClientRect().top),D=k=>Math.min(vh*.2,(Y[k]-Y[k-1])*.45);let i=0;for(let k=1;k<Y.length;k++)if(Y[k]<line+D(k)*.8)i=k;
+ const B=wsx[i],d=i?D(i):vh*.2,y=line+d*.8-Y[i],t=i?clamp(y/d):1,r=rect(slots.works),b=state(B.dataset.step).cells;
+ if(t>=1)return{f:i?seg(y,d,d*(1+LIGHT.d*5)):1,cells:b,r};
+ return{f:seg(t,.5,0),cells:mix(state(wsx[i-1].dataset.step).cells,b,t),r}}
 function flood(r,cells,c0,t){
  const L=cells[0],u0=L.u*r.w,u1=Math.hypot(vw,vh)*1.25,s=Math.pow(u1/u0,t),fx=lerp(r.x+(L.x+L.u/2)*r.w,vw/2,c0),fy=lerp(r.y+(L.y+L.u/2)*r.w,vh/2,c0);return{w:r.w*s,x:fx-(L.x+L.u/2)*r.w*s,y:fy-(L.y+L.u/2)*r.w*s}}
 const hero=$('.hero'),think=$('.think'),prin=$('.prin'),works=$('.works'),about=$('.about'),career=$('.career'),foot=$('.foot'),copy=$('.hero__copy'),rail=$('.rail'),cats=$$('.cat'),h1=$('.hero h1'),photo=$('.about__photo');
@@ -61,28 +66,28 @@ function scene(){const m=mobile(),M=intro.cells(),tr=think.getBoundingClientRect
   think.classList.add('seen');think.style.clipPath=`circle(${R.toFixed(1)}px at ${(r.x+(L.x+L.u/2)*r.w).toFixed(1)}px ${(r.y+(L.y+L.u/2)*r.w-tr.top).toFixed(1)}px)`;
   return{cells:place(M,r),S:r,g:seg(Math.sin(Math.PI*clamp(z*1.02)),0,.8),fl:seg(z,.78,1),clip:[0,0,vw,vh*2],e:1,calm:hp<.36,f:intro.light()}}
  if(think.classList.contains('seen')){think.classList.remove('seen');think.style.clipPath=''}copy.style.opacity=0;if(hero.dataset.tone!=='lime'){hero.dataset.tone='lime';ask()}
- if(tr.bottom>vh*.995)return{cells:[],S:{x:0,y:tr.top,w:vw},fill:[Math.min(tr.top,0),tr.bottom],g:0};
+ if(tr.bottom>vh*.995){if(m)hold(1);return{cells:[],S:{x:0,y:tr.top,w:vw},fill:[Math.min(tr.top,0),tr.bottom],g:0}}
  const wr=works.getBoundingClientRect(),ar=about.getBoundingClientRect(),cr=career.getBoundingClientRect(),fr=foot.getBoundingClientRect(),pr=prin.getBoundingClientRect();
  const pb=panel.getBoundingClientRect();let wy=pb.bottom,ci=0;cats.forEach((c,i)=>{const y=c.getBoundingClientRect().top;if(i&&y<=pb.bottom){ci=i;wy=y}});wy=Math.max(wy,pb.top);const dk=cats[ci].dataset.panel==='dark',Y=ci?clamp((wy-pb.top)/pb.height):0;
  panel.style.setProperty('--y',(Y*100).toFixed(2)+'%');panel.style.setProperty('--a',ci&&dk||!ci?'var(--plate)':'var(--ink)');panel.style.setProperty('--b',dk?'var(--ink)':'var(--plate)');
  const wd=!ci?NONE:dk?[pb.left,wy,pb.right,pb.bottom]:[pb.left,pb.top,pb.right,wy];
  const lit=a=>({cells:a.cells,g:.2+.3*a.f,f:a.f,e:1});
- const Ws=()=>{const a=alongWorks();return{...lit(a),r:a.r,dark:wd,clip:box(pb)}};
+ const Ws=s=>{const a=m?growWorks(s):alongWorks();return{...lit(a),r:a.r,dark:wd,clip:box(pb)}};
  const Pr=()=>({...lit(alongPrinciples()),r:rect(slots.prin),dark:box(pr),clip:m?[0,0,vw,bottomOf(pinP)]:box(pr)});
  const rest=o=>({...o,cells:place(o.cells,o.r),S:o.r});
  const go=(A,B,t)=>{if(t<=0)return rest(A);if(t>=1)return rest(B);const N=t<.5?A:B;return{cells:mix(place(A.cells,A.r),place(B.cells,B.r),t),S:lrect(A.r,B.r,ease(t)),g:lerp(A.g,B.g,t),f:(N.f??1)*Math.abs(1-2*t),dark:N.dark,clip:N.clip,e:(N.e||0)*Math.abs(1-2*t)}};
  const S=(n,o)=>({cells:state(slots[n].dataset.rows).cells,r:rect(slots[n]),g:0,dark:NONE,clip:NONE,e:0,...o});
- if(wr.top>vh*.9){
+ if(wr.top>vh*.9){if(m)wsx.forEach((e,k)=>size(k,0));
   let from=vh*.7,to=-vh*.3;if(m){to=hd.offsetHeight-parseFloat(getComputedStyle(prin).paddingTop);const L=from-to;to=Math.max(to,pr.top+vh-bottomOf(ends[0])-vh*.06);from=Math.min(vh*.95,to+L)}
   const t=clamp((from-pr.top)/(from-to)),o=Pr();ps[0].style.opacity=seg(t,.45,.7);const big=Math.hypot(vw,vh)*1.25,tgt=place(o.cells,o.r);if(t>=1)return rest(o);
   const g=tgt[0],s=ease(seg(t,0,.8)),u=big*Math.pow(g.u/big,s),k=ease(seg(t,.72,1)),cxx=lerp(vw/2,g.x+g.u/2,s),cyy=lerp(Math.max(vh/2,pr.top+vh*.5),g.y+g.u/2,s);return{...o,clip:box(pr),cells:tgt.map(c=>({x:cxx-u/2,y:cyy-u/2,u,r:RAD.L.map((v,i)=>lerp(v,g.r[i],k)),l:1-k})),S:lrect({x:cxx-u/2,y:cyy-u/2,w:u*o.r.w/g.u},o.r,k),fill,fl:1-seg(s,.15,.5),g:.8*(1-k)+.2*k,f:1}}
  const rr=rail.getBoundingClientRect();rail.style.setProperty('--dot',clamp((vh*.55-rr.top)/rr.height));
  const pin=m?hd.offsetHeight+pb.height:vh;
- if(wr.bottom>pin){photo.style.clipPath='inset(100% 0 0)';const A=Pr(),W=Ws();
-  if(m){const t=seg(bottomOf(pinP)-topOf(numbers[3]),0,vh*.4),n=t<.5?A:W;return t>0&&t<1?rest({...n,cells:shrink(n.cells,ease(Math.abs(1-2*t))),dark:t<.5?box(pr):W.dark}):rest(t?W:A)}
-  const t=seg(vh*.9-wr.top,0,vh*.8),o=go(A,W,t);if(t>0&&t<1)o.dark=box(pr);return o}
+ if(wr.bottom>pin){photo.style.clipPath='inset(100% 0 0)';const A=Pr();
+  if(m){const t=seg(bottomOf(pinP)-topOf(numbers[3]),0,vh*.4),W=Ws(t<.5?0:ease(2*t-1)),n=t<.5?A:W;return t>0&&t<1?rest({...n,cells:shrink(n.cells,ease(Math.abs(1-2*t))),dark:t<.5?box(pr):W.dark}):rest(t?W:A)}
+  const W=Ws(),t=seg(vh*.9-wr.top,0,vh*.8),o=go(A,W,t);if(t>0&&t<1)o.dark=box(pr);return o}
  const ph=S('photo'),py=ph.r.y;
- if(cr.top>vh*.55){const A=Ws(),off=pin-pb.bottom,jump=py-ar.top+hd.offsetHeight,meet=jump+vh*(m?.36:.15),start=pin+py-wr.bottom,t=seg(start-py,0,start-meet),open=seg(meet-py,vh*.01,vh*.15-6);
+ if(cr.top>vh*.55){const A=Ws(),H=m?tall():vh,off=pin-pb.bottom,jump=py-ar.top+hd.offsetHeight,meet=jump+H*(m?.36:.15),start=pin+py-wr.bottom,t=seg(start-py,0,start-meet),open=seg(meet-py,H*.01,H*.15-6);if(m&&open>=1)size(4,0);
   const a={...A.r,y:A.r.y+off},k=ease(t),r=t<1?{...lrect(a,ph.r,k),y:lerp(a.y,meet,k)}:ph.r;photo.style.clipPath=open>=1?'':`inset(${((1-open)*100).toFixed(2)}% 0 0)`;
   const o={...A,cells:open>=1?[]:place(A.cells,r),S:r,dark:wd,clip:box(pb),f:0};
   const last=seg(vh*.95-cr.top,0,vh*.4);if(last>0){const d=S('dot'),e=place(d.cells,d.r);o.S=d.r;o.e=0;o.g=0;o.f=1;o.cells=e.map(c=>({...c,u:c.u*ease(last),x:c.x+c.u*(1-ease(last))/2,y:c.y+c.u*(1-ease(last))/2}))}return o}
