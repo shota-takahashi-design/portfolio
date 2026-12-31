@@ -163,7 +163,7 @@ function paint(o,W,H,d){const c=pack(o.cells),n=c.length,C=new Float32Array(64),
  const bs=c.map(k=>[k.x-2,k.y-2,k.x+k.w+2,k.y+k.h+2]);if(o.e&&X[2]>X[0])bs.push(X);if(F[1]>F[0])bs.push([0,F[0],W,F[1]]);if(!bs.length)return;
  const x0=clamp(Math.min(...bs.map(b=>b[0])),0,W),y0=clamp(Math.min(...bs.map(b=>b[1])),0,H),x1=clamp(Math.max(...bs.map(b=>b[2])),0,W),y1=clamp(Math.max(...bs.map(b=>b[3])),0,H);if(x1<=x0||y1<=y0)return;
  gl.enable(gl.SCISSOR_TEST);gl.scissor(Math.floor(x0*d),Math.floor((H-y1)*d),Math.ceil((x1-x0)*d)+1,Math.ceil((y1-y0)*d)+1);
- let hb=[-1e4,-1e4,-1e4,-1e4];if(o.calm){const g=document.createRange();g.selectNodeContents(h1);const b=[...g.getClientRects()].find(q=>q.width>4);if(b)hb=box(b)}
+ let hb=[-1e4,-1e4,-1e4,-1e4];if(o.calm){const[a,b]=[...h1.children].map(e=>e.getBoundingClientRect());hb=[Math.min(a.left,b.left),a.top,Math.max(a.right,b.right),b.bottom]}
  gl.uniform2f(U.uR,Math.round(W*d),Math.round(H*d));gl.uniform2f(U.uF,F[0],F[1]);gl.uniform1f(U.uD,d);gl.uniform1f(U.uG,clamp(o.g||0));gl.uniform1f(U.uFl,o.fl||0);gl.uniform1f(U.uE,o.e||0);gl.uniform1f(U.uA,n?c[0].l:0);gl.uniform1f(U.uHd,o.hd??hd.offsetHeight);
  gl.uniform4f(U.uM,...LIGHT.m);gl.uniform2f(U.uW,o.f??1,0);gl.uniform2f(U.uV,0,0);
  gl.uniform3f(U.uS,o.S.x,o.S.y,o.S.w);gl.uniform4f(U.uH,...hb);gl.uniform4f(U.uX,...X);gl.uniform4f(U.uDk,...(o.dark||NONE));gl.uniform1i(U.uN,Math.max(n,1));gl.uniform4fv(U.uC,C);gl.uniform4fv(U.uQ,R);gl.uniform2fv(U.uL,L);gl.drawArrays(gl.TRIANGLES,0,3)}
